@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Web Turu</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=bec6693fbd">
+<script type="importmap">
+{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+"three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+"n8ao":"https://cdn.jsdelivr.net/npm/n8ao@1.9.4/dist/N8AO.js",
+"postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.36.4/build/index.js",
+"three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"
+}}
+</script>
+<script type="application/json" id="cfg">{"ext":"","parts":3,"enc":true,"ny":"-1zKEpl15LRVKnp4VJ6Okyxo15EKvZaRyuBZWJf4l-g","ut":"8wpgL1RIBViuP_Iha04yPg","ui":600000,"uye":[{"n":"ZUuZb_PQ_gZnrExt","c":"ADAH7xgvjF1A2TUUx617tZbE00OG4a7hmk2Uj56gwuc","m":"Ij5mtPW-JmnkHJQqm3PVTMmOy9zN4bYRyGuCxLm2nyc"},{"n":"vEOp8rbfKekvOCKX","c":"f05bd6eBz6-e_DYeSPXdLjSsl5ByCNdQxo7LfzpY2DQ","m":"yAmTZF9qlYGCHXfsxOaGcmgSL0QIuMHY08sCiaPrlHY"}],"ud":"QjembFSr0sBS"}</script>
+</head>
+<body>
+<video id="kamera" hidden muted playsinline aria-hidden="true"></video>
+<canvas id="view" aria-label="3B görünüm"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header id="top" class="ui">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13 16 5l13 8M6 13v13M26 13v13M11 26V17h10v9M11 21.5h10"/></svg><span id="tBrand">Web Turu</span></div>
+  <div class="tools">
+    <button id="planBtn" class="pill" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5zM9 4v13M15 6.5v13"/></svg><span>Planlar</span></button>
+    <button id="flyBtn" class="pill" aria-pressed="false" aria-label="Uçuş modu"><svg viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg><span>Uç</span></button>
+    <button id="strBtn" class="pill" aria-pressed="false" aria-label="Taşıyıcı görünümü" title="Yalnız taşıyıcı sistem"><svg viewBox="0 0 24 24"><path d="M5 4h14M5 20h14M8 4v16M16 4v16M8 12h8"/></svg><span>Taşıyıcı</span></button>
+    <button id="incBtn" class="pill" aria-expanded="false" aria-label="İncele" title="Ürün bilgisi ve kesit"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg><span>İncele</span></button>
+    <button id="olcBtn" class="pill" aria-expanded="false" aria-label="Ölç" title="Mesafe ve kot"><svg viewBox="0 0 24 24"><path d="m3 15.5 12.5-12.5 5.5 5.5L8.500 21zM7 11.500l2 2M10 8.500l3 3M13 5.500l2 2"/></svg><span>Ölç</span></button>
+    <button id="notBtn" class="pill" aria-expanded="false" aria-label="Notlar" title="Not ekle, onayla"><svg viewBox="0 0 24 24"><path d="M5 4.500h14v11H11l-4 4v-4H5zM8.500 8.500h7M8.500 11.500h4.500"/></svg><span>Notlar</span><b id="notSayi" hidden></b></button>
+    <button id="dilBtn" class="pill round" lang="en" aria-label="English" title="English">EN</button>
+    <button id="helpBtn" class="pill round" aria-label="Nasıl gezilir" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.1.9-1.1 1.7M12 16.4v.1"/></svg></button>
+    <button id="fullBtn" class="pill round" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<div id="where" class="ui"><p><span id="wKat"></span><i></i><span id="wNo"></span></p><h1 id="wAd"></h1><em id="status" hidden></em></div>
+
+<div id="dock" class="ui" role="group" aria-label="Mekânlar">
+  <button id="prevBtn" aria-label="Önceki mekân"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
+  <button id="placesBtn" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/></svg><span>Mekânlar</span></button>
+  <button id="nextBtn" aria-label="Sonraki mekân"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+</div>
+
+<div id="flyBar" class="ui card"><strong>Uçuş modu</strong><span><b>W A S D</b> bakılan yöne</span><span><b>E</b> yüksel</span><span><b>Q</b> alçal</span><span><b>Shift</b> hızlı</span><span><b>Boşluk</b> yürüyüşe dön</span></div>
+<div id="kol" class="ui" role="application" aria-label="Yürüme kolu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.500 5 3.500-3 3.500 3M8.500 19l3.500 3 3.500-3M5 8.500 2 12l3 3.500M19 8.500l3 3.500-3 3.500"/></svg><b id="kolTop"></b></div>
+<button id="mini" class="ui" aria-label="Küçük harita, kat planını aç" title="Kat planını aç"><canvas id="miniCv"></canvas></button>
+<button id="fovBtn" class="ui" aria-expanded="false" aria-label="Görüş açısı" title="Görüş açısı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.500 4 6M12 19.500 20 6M7.500 7.500a9.500 9.500 0 0 1 9 0"/></svg><span class="fovT"></span></button>
+<div id="fov" class="ui card" hidden><label for="fovKay"><span>Görüş açısı</span> <b class="fovT"></b></label><button id="fovSifir">Sıfırla</button><button id="fovKap" class="close" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button><input id="fovKay" type="range" min="40" max="95" step="1"></div>
+<button id="sahaBtn" class="ui" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4.500 8a7 7 0 0 0 0 8M19.500 8a7 7 0 0 1 0 8"/></svg>Sahada</button>
+<div id="sahaBar" class="ui card" role="status"><span id="sahaYazi"></span><label id="sahaSay">Saha<input id="sahaOran" type="range" min="0" max="100" value="50" aria-label="Projenin görünürlüğü">Proje</label><button id="sahaKam" aria-pressed="false">Kamera</button><button id="sahaYer">Yerimi değiştir</button><button id="sahaBit">Bitir</button></div>
+<div id="flyPad" class="ui"><button data-tus="KeyE">Yüksel</button><button data-tus="KeyQ">Alçal</button></div>
+
+<section id="help" class="ui card" hidden>
+  <div class="tus"><span class="keys"><b>W</b><b>A</b><b>S</b><b>D</b></span>Yürü</div>
+  <div class="tus"><span class="keys"><b class="w">Shift</b></span>Hızlı yürü</div>
+  <div class="tus"><span class="keys"><b class="w">Boşluk</b></span>Uç / yürü</div>
+  <div class="dokT"><svg viewBox="0 0 48 32"><circle cx="24" cy="16" r="13"/><circle cx="24" cy="12" r="5.500"/></svg>Köşedeki kolla yürü</div>
+  <div><svg viewBox="0 0 48 32"><rect x="17" y="3" width="14" height="24" rx="7"/><path d="M24 3v8M10 11l-4 4 4 4M38 11l4 4-4 4"/></svg>Sürükle, etrafa bak</div>
+  <div><svg viewBox="0 0 48 32"><rect x="17" y="3" width="14" height="24" rx="7"/><path d="M24 8v5M38 9l3-4 3 4M38 21l3 4 3-4"/></svg><span class="fare">Kaydır, yakınlaş</span><span class="dok">İki parmakla yakınlaş</span></div>
+  <div><svg viewBox="0 0 48 32"><path d="M24 3v15M19 13l5 5 5-5"/><ellipse cx="24" cy="24" rx="13" ry="4"/></svg><span class="fare">Zemine tıkla, oraya git</span><span class="dok">Zemine dokun, oraya git</span></div>
+</section>
+
+
+<div id="uc3Ad" aria-hidden="true" hidden></div>
+<div id="etkler" aria-live="polite"></div>
+<section id="incele" class="ui card aracK" hidden aria-label="İncele">
+  <header><strong>İncele</strong><button class="close" data-close aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+  <p id="incYazi" class="yrd"></p>
+  <div class="bilgi"><small id="incKat"></small><h2 id="incAd"></h2><dl id="incListe"></dl><div id="incKatman" hidden></div></div>
+  <div class="kesit"><h3>Kesit al</h3><div class="ikili"><button data-kes="dikey" aria-pressed="false">Dikey</button><button data-kes="yatay" aria-pressed="false">Yatay</button></div>
+    <div id="kesAyar" hidden><label><span>Kesiti kaydır <b id="kesT"></b></span><input id="kesKay" type="range" min="-300" max="300" step="1" value="0"></label><div class="ikili tek"><button id="kesTers">Diğer taraftan bak</button></div></div></div>
+</section>
+<section id="olc" class="ui card aracK" hidden aria-label="Ölç">
+  <header><strong>Ölç</strong><button class="close" data-close aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+  <div class="ikili"><button data-olc="mesafe" aria-pressed="true">Mesafe</button><button data-olc="kot" aria-pressed="false">Kot</button></div>
+  <p id="olcYazi" class="yrd"></p><p id="kesNot" class="yrd" hidden>Kesit açık kaldı, kesilen yüzeyde de ölçebilirsiniz.</p><button id="olcSil" class="genis" aria-label="Ölçüleri temizle" title="Ölçüleri temizle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7M10.500 10.500v5.500M13.500 10.500v5.500"/></svg><span>Ölçüleri temizle</span></button>
+</section>
+
+<section id="not" class="ui card aracK" hidden aria-label="Notlar">
+  <header><strong>Notlar</strong><button class="close" data-close aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+  <div id="notListe">
+    <div class="onay"><span><b id="onayYer"></b><small id="onaySay"></small></span><button id="onayBtn" aria-pressed="false">Sorun yok</button></div>
+    <button id="notEkle" class="genis ana">Not ekle</button><p id="notYardim" class="yrd"></p><div id="notGit" hidden><div class="git"><button id="notGonder" class="genis">Revize iste</button><button id="notKopya" class="genis" hidden>Kopyala</button></div><p id="notGitY" class="yrd"></p></div><ul id="notUl"></ul>
+  </div>
+  <div id="notYaz" hidden><h2 id="notBas"></h2><p id="notParca" class="yrd"></p><textarea id="notMetin" aria-label="Notunuz" placeholder="Burada ne düzeltilsin?" maxlength="2000" rows="3"></textarea><p id="notHata" role="alert" hidden>Önce notu yazın.</p><input id="notKim" aria-label="Adınız" placeholder="Adınız (isteğe bağlı)" maxlength="60" autocomplete="name"><div class="uclu"><button id="notVaz">Vazgeç</button><button id="notYerEkle">Yer ekle</button><button id="notTamam" class="ana">Kaydet</button></div></div>
+  <div id="notOku" hidden><h2 id="okuBas"></h2><p id="okuYer" class="yrd"></p><p id="okuMetin"></p><div id="okuCevapK" hidden><small>Yanıt</small><p id="okuCevap"></p></div><div class="uclu"><button id="notDuz">Düzenle</button><button id="notSil">Sil</button><button id="okuBitti" aria-pressed="false">Düzeltildi</button></div><div class="uclu"><button id="okuSonra" hidden>Sonraki yer</button><button id="okuGeri">Tüm notlar</button></div></div>
+</section>
+<div id="notBar" class="ui card" role="status" hidden><span id="notBarY"></span><button id="notBarYaz" class="ana" hidden>Notu yaz</button><button id="notBarVaz">Vazgeç</button></div>
+
+<section id="places" class="ui card" hidden aria-label="Mekân seç">
+  <header><strong>Mekân seçin</strong><div id="placeTabs"></div><button class="close" data-close aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+  <ol id="placeList"></ol>
+</section>
+
+<section id="plan" class="paper" hidden aria-label="Kat planları">
+  <header><h2>Kat planları</h2><div id="planBoyut" role="group" aria-label="Plan görünümü"><button data-pb="2" aria-pressed="true">2B</button><button data-pb="3" aria-pressed="false">3B</button></div><button id="bigBtn" aria-label="Planı büyüt"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/></svg></button><button data-close aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+  <div id="planTabs"></div>
+  <div id="uc3" hidden><div><button id="ucSol" aria-label="Sola döndür"><svg viewBox="0 0 24 24"><path d="M5 5v5h5M5.500 10a7.500 7.500 0 1 1-1 5"/></svg></button><button id="ucSag" aria-label="Sağa döndür"><svg viewBox="0 0 24 24"><path d="M19 5v5h-5M18.500 10a7.500 7.500 0 1 0 1 5"/></svg></button><button id="ucArt" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="ucEks" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="ucUst">Üstten bak</button></div><p><span class="fare">Sürükle: kaydır. Sağ tuşla sürükle: döndür. Bir yere tıkla: oraya in.</span><span class="dok">Tek parmak kaydırır, iki parmak döndürür ve yakınlaştırır. Bir yere dokunun, oraya inilir.</span></p></div>
+  <div id="planBox"><div id="planKat"><canvas id="planCv"></canvas><div id="planPins"></div></div><div id="planYak"><button id="planArt" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="planEks" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div>
+  <ol id="planList"></ol>
+</section>
+
+<section id="intro">
+  <canvas id="introCv"></canvas>
+  <p id="loadLine"><span id="loadText">Açılıyor</span> <b id="loadPct">0 %</b></p>
+  <form id="giris" hidden>
+    <h2>Web Turu</h2>
+    <input id="uyeAd" type="text" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Üye adı" placeholder="Üye adı" required>
+    <input id="uyeSifre" type="password" name="password" autocomplete="current-password" maxlength="200" aria-label="Şifre" placeholder="Şifre" required>
+    <button id="uyeGir">Giriş yap</button>
+    <p id="uyeMsg" role="alert"></p>
+    <button id="uyeDil" type="button" lang="en">English</button>
+  </form>
+  <form id="lock" hidden>
+    <h2 id="lockTitle">Web Turu</h2>
+    <p>Bu tur yalnızca size gönderilen özel bağlantıyla açılır.</p>
+    <div><input id="lockKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Erişim anahtarı" placeholder="Bağlantıyı yapıştırın"><button>Aç</button></div>
+    <p id="lockMsg" role="alert"></p>
+  </form>
+</section>
+<div id="fade"></div>
+<script type="module" src="main.js?v=bec6693fbd"></script>
+</body>
+</html>

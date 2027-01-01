@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=bec6693fbd">
+<link rel="stylesheet" href="style.css?v=be51ed0879">
 <script type="importmap">
 {"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -52,6 +52,7 @@
 <div id="kol" class="ui" role="application" aria-label="Yürüme kolu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.500 5 3.500-3 3.500 3M8.500 19l3.500 3 3.500-3M5 8.500 2 12l3 3.500M19 8.500l3 3.500-3 3.500"/></svg><b id="kolTop"></b></div>
 <button id="mini" class="ui" aria-label="Küçük harita, kat planını aç" title="Kat planını aç"><canvas id="miniCv"></canvas></button>
 <button id="fovBtn" class="ui" aria-expanded="false" aria-label="Görüş açısı" title="Görüş açısı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.500 4 6M12 19.500 20 6M7.500 7.500a9.500 9.500 0 0 1 9 0"/></svg><span class="fovT"></span></button>
+<div id="kanat" class="ui card" hidden><strong id="kanAd"></strong><button id="kanKap" class="close" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button><div id="kanSec" class="ikili"><button id="kanOto" data-kan="oto">Kendiliğinden</button><button data-kan="ac">Açık</button><button data-kan="kapa">Kapalı</button></div><label><span>Açıklık</span><input id="kanKay" type="range" min="0" max="100" step="1"></label></div>
 <div id="fov" class="ui card" hidden><label for="fovKay"><span>Görüş açısı</span> <b class="fovT"></b></label><button id="fovSifir">Sıfırla</button><button id="fovKap" class="close" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button><input id="fovKay" type="range" min="40" max="95" step="1"></div>
 <button id="sahaBtn" class="ui" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4.500 8a7 7 0 0 0 0 8M19.500 8a7 7 0 0 1 0 8"/></svg>Sahada</button>
 <div id="sahaBar" class="ui card" role="status"><span id="sahaYazi"></span><label id="sahaSay">Saha<input id="sahaOran" type="range" min="0" max="100" value="50" aria-label="Projenin görünürlüğü">Proje</label><button id="sahaKam" aria-pressed="false">Kamera</button><button id="sahaYer">Yerimi değiştir</button><button id="sahaBit">Bitir</button></div>
@@ -65,6 +66,7 @@
   <div><svg viewBox="0 0 48 32"><rect x="17" y="3" width="14" height="24" rx="7"/><path d="M24 3v8M10 11l-4 4 4 4M38 11l4 4-4 4"/></svg>Sürükle, etrafa bak</div>
   <div><svg viewBox="0 0 48 32"><rect x="17" y="3" width="14" height="24" rx="7"/><path d="M24 8v5M38 9l3-4 3 4M38 21l3 4 3-4"/></svg><span class="fare">Kaydır, yakınlaş</span><span class="dok">İki parmakla yakınlaş</span></div>
   <div><svg viewBox="0 0 48 32"><path d="M24 3v15M19 13l5 5 5-5"/><ellipse cx="24" cy="24" rx="13" ry="4"/></svg><span class="fare">Zemine tıkla, oraya git</span><span class="dok">Zemine dokun, oraya git</span></div>
+  <div><svg viewBox="0 0 48 32"><path d="M15 28V4h18v24M15 28l11-3V7L15 4M23 16v2"/></svg><span class="fare">Kapıya tıkla, aç ya da kapat</span><span class="dok">Kapıya dokun, aç ya da kapat</span></div>
 </section>
 
 
@@ -126,6 +128,6 @@
   </form>
 </section>
 <div id="fade"></div>
-<script type="module" src="main.js?v=bec6693fbd"></script>
+<script type="module" src="main.js?v=be51ed0879"></script>
 </body>
 </html>

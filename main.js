@@ -11,7 +11,7 @@ import { N8AOPass } from 'n8ao';
 
 const $ = (id) => document.getElementById(id);
 const CFG = JSON.parse($('cfg').textContent);
-const SURUM = '2b39e934f8';   // paylaşım betiği doldurur: önbellekteki eski dosya yeni sürümle karışmasın
+const SURUM = '10432e2e09';   // paylaşım betiği doldurur: önbellekteki eski dosya yeni sürümle karışmasın
 const KES = (() => { try { return JSON.parse(sessionStorage.getItem('kesinti')) || { n: 0 }; } catch { return { n: 0 }; } })();   // ekran kartı çizimi kestiyse: kaç kez, nerede
 const LITE = matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4 || KES.n > 0;
 const EYE = 1.62, RADIUS = 0.26, WALK = 2.6, RUN = 6, GRAVITY = -22, FOV = 66;
@@ -867,7 +867,7 @@ async function incele(e) {
 }
 function incYaz() {
   const { h, no, kutu } = secili, [id, dosya, kat, tip, bil] = oge.el.map((c) => c[no]), [kad, tad, T] = oge.tip[tip], B = oge.bilgi[bil], b = kutu.getSize(new THREE.Vector3()), k = S.kot || oge.kot, [aile, tur] = tad.includes(' : ') ? tad.split(' : ') : ['', tad];
-  $('incAd').textContent = tur || kad; $('incKat').textContent = kad; const cm = (v) => (/^\d+([.,]\d+)?$/.test(v) ? santim(v.replace(',', '.') / 100) + ' cm' : v), R = [];
+  $('incAd').textContent = $('incKisa').textContent = tur || kad; $('incKat').textContent = kad; const cm = (v) => (/^\d+([.,]\d+)?$/.test(v) ? santim(v.replace(',', '.') / 100) + ' cm' : v), R = [];
   const ek = (a, v) => { if (v && v !== '-') R.push([a, v]); };
   ek('Aile', aile && !/^(Basic Wall|Floor|Foundation Slab|Compound Ceiling|Rectangular Mullion|System Panel)$/.test(aile) ? aile : ''); ek('Kat', katYeni(oge.kat[kat])); ek('Malzeme', B.mz || oge.mal[h.mal]);
   ek('Kapı/pencere ölçüsü', T.gn && T.by ? `${cm(T.gn)} × ${cm(T.by)}` : ''); ek('Kalınlık', B.kl && cm(B.kl)); ek('Uzunluk', B.uz && cm(B.uz)); ek('Yükseklik', B.yk && cm(B.yk)); ek('Alan', ondalik(B.al)); ek('Hacim', ondalik(B.hc)); if (!B.uz && !B.al) ek('Dış ölçü', `${santim(b.x)} × ${santim(b.z)} × ${santim(b.y)} cm`);
@@ -990,11 +990,11 @@ function kesVur(o, d, en) {                          // ışın kesit yüzeyine 
   return { no: r[0], mal: r[1], p, t, nor: kP.normal.clone().negate(), kose };
 }
 // ---- kesit: düzlemin önü gizlenir, kesilen yerde kesitYap yüzeyi durur
-function kesUygula() { vol.kP.value.set(kP.normal.x, kP.normal.y, kP.normal.z, kP.constant); renderer.clippingPlanes = kes ? [kP] : []; ao.configuration.intensity = kes ? 0.8 : 1.7; if (ao.configuration.stencil !== !!kes) ao.configuration.stencil = !!kes; dirty = true; for (const b of document.querySelectorAll('[data-kes]')) b.setAttribute('aria-pressed', !!kes && kes.k === b.dataset.kes); $('kesAyar').hidden = !kes; if (kes) $('kesTers').textContent = kes.k !== 'yatay' ? 'Diğer taraftan bak' : kes.n.y > 0 ? 'Aşağı bak' : 'Yukarı bak'; $('kesNot').hidden = !kes; if (!kesT) kesT = requestAnimationFrame(() => kesitYap(kesHiz)); }
+function kesUygula() { vol.kP.value.set(kP.normal.x, kP.normal.y, kP.normal.z, kP.constant); renderer.clippingPlanes = kes ? [kP] : []; ao.configuration.intensity = kes ? 0.8 : 1.7; if (ao.configuration.stencil !== !!kes) ao.configuration.stencil = !!kes; dirty = true; for (const b of document.querySelectorAll('[data-kes]')) b.setAttribute('aria-pressed', !!kes && kes.k === b.dataset.kes); $('kesAyar').hidden = !kes; if (kes) $('kesTersY').textContent = kes.k !== 'yatay' ? 'Diğer taraftan bak' : kes.n.y > 0 ? 'Aşağı bak' : 'Yukarı bak'; $('kesNot').hidden = !kes; if (!kesT) kesT = requestAnimationFrame(() => kesitYap(kesHiz)); }
 function kesAc(tur) {
   if (kes && kes.k === tur) return kesKapat(); const h = secili?.h, p = h ? h.p.clone() : camera.position.clone().addScaledVector(camera.getWorldDirection(v3), 2.5), n = new THREE.Vector3();
   if (tur === 'yatay') n.set(0, -1, 0); else { const y = h && Math.abs(h.nor.y) < 0.7 ? n.set(-h.nor.z, 0, h.nor.x).normalize() : n.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw)); if (!h || Math.abs(h.nor.y) >= 0.7) { camera.getWorldDirection(y).setY(0).normalize(); if (Math.abs(y.x) > Math.abs(y.z)) y.set(Math.sign(y.x), 0, 0); else y.set(0, 0, Math.sign(y.z)); } v3.copy(p).sub(camera.position); if (y.dot(v3) < 0) y.negate(); }
-  const geri = kes?.geri || { p: S.pos.clone(), y: S.yaw, e: S.pitch, f: S.fly }; kes = { k: tur, p, n: n.clone(), d: 0, geri, nor: h ? h.nor.clone() : null }; $('kesKay').value = 0; kesDuz(); kesBak(); if (innerWidth <= 900) $('kesAyar').scrollIntoView({ block: 'end' });
+  const geri = kes?.geri || { p: S.pos.clone(), y: S.yaw, e: S.pitch, f: S.fly }; kes = { k: tur, p, n: n.clone(), d: 0, geri, nor: h ? h.nor.clone() : null }; $('kesKay').value = 0; kesDuz(); kesBak(); incAcik(false);
 }
 function kesDuz() { kP.setFromNormalAndCoplanarPoint(kes.n, v1.copy(kes.p).addScaledVector(kes.n, kes.d)); kesUygula(); const c = Math.round(kes.d * 100); $('kesT').textContent = c ? `${c > 0 ? '+' : '−'}${Math.abs(c)} cm` : '0'; }
 function kesBak(uzak = kes.k === 'yatay' ? 4.5 : 2.2) {                       // kamerayı kesite dik karşıya götür
@@ -1011,8 +1011,9 @@ function setArac(k) {
   if (k && K3) uc3Kapat(true);
   if (!S.on || (k === 'not' && !N.yetki)) return; if (k === S.arac) k = null; const eski = S.arac; if (eski === 'incele' && k !== 'olc') { secimSil(); kesKapat(); } if (eski === 'incele') secimSil(); if (eski === 'olc') olcuSil(); if (eski === 'olc' && !k) kesKapat();
   S.arac = k; stopGo(); closeCards(); closePlan(); show('incele', 'incBtn', k === 'incele'); show('olc', 'olcBtn', k === 'olc'); show('not', 'notBtn', k === 'not'); if (eski === 'not') { N.taslak = N.acik = null; notYerles(false); notIgne(); } document.body.classList.toggle('arac', !!k); hoverRing.visible = false;
-  if (k === 'incele') { $('incYazi').textContent = 'Bilgisini görmek istediğiniz parçaya tıklayın'; ogeYukle().catch(() => {}); } if (k === 'olc') { olcSec(S.olc || 'mesafe'); } if (k === 'not') { notEkran('notListe'); notYerles(false); notTazele(); ogeYukle().catch(() => {}); }
+  if (k === 'incele') { incAcik(false); $('incYazi').textContent = 'Bilgisini görmek istediğiniz parçaya tıklayın'; ogeYukle().catch(() => {}); } if (k === 'olc') { olcSec(S.olc || 'mesafe'); } if (k === 'not') { notEkran('notListe'); notYerles(false); notTazele(); ogeYukle().catch(() => {}); }
 }
+const incAcik = (a) => { $('incele').classList.toggle('acik', a); $('incAc').setAttribute('aria-expanded', a); }; $('incAc').onclick = () => incAcik(!$('incele').classList.contains('acik'));   // telefonda bilgiler ada basınca açılır
 $('incBtn').onclick = () => setArac('incele'); $('olcBtn').onclick = () => setArac('olc');
 
 // ---------- notlar: yere iğnelenir, durumu ve yanıtı olur; "Sorun yok" mekânı onaylar ----------

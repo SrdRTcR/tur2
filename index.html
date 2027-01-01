@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=2b39e934f8">
+<link rel="stylesheet" href="style.css?v=10432e2e09">
 <script type="importmap">
 {"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -73,11 +73,11 @@
 <div id="uc3Ad" aria-hidden="true" hidden></div>
 <div id="etkler" aria-live="polite"></div>
 <section id="incele" class="ui card aracK" hidden aria-label="İncele">
-  <header><strong>İncele</strong><button class="close" data-close aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+  <header><strong>İncele</strong><button id="incAc" aria-expanded="false" aria-controls="incBilgi"><span id="incKisa"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></button><button class="close" data-close aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
   <p id="incYazi" class="yrd"></p>
-  <div class="bilgi"><small id="incKat"></small><h2 id="incAd"></h2><dl id="incListe"></dl><div id="incKatman" hidden></div></div>
+  <div id="incBilgi" class="bilgi"><small id="incKat"></small><h2 id="incAd"></h2><dl id="incListe"></dl><div id="incKatman" hidden></div></div>
   <div class="kesit"><h3>Kesit al</h3><div class="ikili"><button data-kes="dikey" aria-pressed="false">Dikey</button><button data-kes="yatay" aria-pressed="false">Yatay</button></div>
-    <div id="kesAyar" hidden><label><span>Kesiti kaydır <b id="kesT"></b></span><input id="kesKay" type="range" min="-300" max="300" step="1" value="0"></label><div class="ikili tek"><button id="kesTers">Diğer taraftan bak</button></div></div></div>
+    <div id="kesAyar" hidden><label><span>Kesiti kaydır <b id="kesT"></b></span><input id="kesKay" type="range" min="-300" max="300" step="1" value="0"></label><div class="ikili tek"><button id="kesTers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg><span id="kesTersY">Diğer taraftan bak</span></button></div></div></div>
 </section>
 <section id="olc" class="ui card aracK" hidden aria-label="Ölç">
   <header><strong>Ölç</strong><button class="close" data-close aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
@@ -128,6 +128,6 @@
   </form>
 </section>
 <div id="fade"></div>
-<script type="module" src="main.js?v=2b39e934f8"></script>
+<script type="module" src="main.js?v=10432e2e09"></script>
 </body>
 </html>

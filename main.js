@@ -11,7 +11,7 @@ import { N8AOPass } from 'n8ao';
 
 const $ = (id) => document.getElementById(id);
 const CFG = JSON.parse($('cfg').textContent);
-const SURUM = 'b768c1f5e2';   // paylaşım betiği doldurur: önbellekteki eski dosya yeni sürümle karışmasın
+const SURUM = 'ccf9f7d7e9';   // paylaşım betiği doldurur: önbellekteki eski dosya yeni sürümle karışmasın
 const KES = (() => { try { return JSON.parse(sessionStorage.getItem('kesinti')) || { n: 0 }; } catch { return { n: 0 }; } })();   // ekran kartı çizimi kestiyse: kaç kez, nerede
 const LITE = matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4 || KES.n > 0;
 const EYE = 1.62, RADIUS = 0.26, WALK = 2.6, RUN = 6, GRAVITY = -22, FOV = 66;
@@ -521,13 +521,14 @@ function floorHit(e) {
 // kapılar yaklaşınca açılır, uzaklaşınca kapanır; kişi açık ya da kapalı sabitleyebilir
 const KAN = new Map(), kanF = new Set(), KTUR = ['Kapı', 'Pencere', 'Akıllı tahta', 'Servis penceresi']; let kanS = null, kanOy = false, kanHiz = 0; const kanP = new THREE.Vector3(1e9, 0, 0), kM1 = new THREE.Matrix4(), kM2 = new THREE.Matrix4(), kV = new THREE.Vector3();
 function kanatEkle(f, i, h) {
-  let k = KAN.get(h.e); if (!k) KAN.set(h.e, k = { e: h.e, t: h.t, a: 0, hedef: h.a || 0, mod: h.t === 0 ? 'oto' : '', L: [], p: new THREE.Vector3() });
-  (f.kan ||= new Map()).set(i, k); kanF.add(f); k.L.push({ f, i, h, m: f.m.slice(i * 16, i * 16 + 16) }); k.p.set(0, 0, 0); for (const l of k.L) k.p.add(kV.fromArray(l.f.c, l.i * 4)); k.p.divideScalar(k.L.length); k.r = Math.max(...k.L.map((l) => l.f.c[l.i * 4 + 3]));
+  let k = KAN.get(h.e); if (!k) KAN.set(h.e, k = { e: h.e, t: h.t, a: 0, hedef: h.a || 0, mod: h.t === 0 ? 'oto' : '', c: 0, L: [], p: new THREE.Vector3() });
+  if (h.m === 'c') k.per = true; (f.kan ||= new Map()).set(i, k); kanF.add(f); k.L.push({ f, i, h, m: f.m.slice(i * 16, i * 16 + 16) }); k.p.set(0, 0, 0); for (const l of k.L) k.p.add(kV.fromArray(l.f.c, l.i * 4)); k.p.divideScalar(k.L.length); k.r = Math.max(...k.L.map((l) => l.f.c[l.i * 4 + 3]));
 }
 function kanatKoy(k) {
   for (const { f, i, h, m } of k.L) {
     if (h.m === 'd') { kM1.makeRotationY(h.v[2] * RAD * k.a); kV.set(h.v[0], 0, -h.v[1]); const q = kV.clone().applyMatrix4(kM1); kM1.setPosition(kV.x - q.x, 0, kV.z - q.z); }
     else if (h.m === 'k') kM1.makeTranslation(h.v[0] * k.a, h.v[2] * k.a, -h.v[1] * k.a);
+    else if (h.m === 'c') { const [x, y, nx, ny, s, t] = h.v, e = (s - 1) * k.c, q = t * k.c - e * (x * nx + y * ny); kM1.set(1 + e * nx * nx, 0, -e * nx * ny, q * nx, 0, 1, 0, 0, -e * nx * ny, 0, 1 + e * ny * ny, -q * ny, 0, 0, 0, 1); }   // perde: pencerenin menteşe tarafına toplanır
     else { const o = 1 - (1 - h.v[1]) * k.a; kM1.makeScale(1, o, 1).setPosition(0, h.v[0] * (1 - o), 0); }
     kM1.multiply(kM2.fromArray(m)).toArray(f.m, i * 16); kV.fromArray(f.bc).applyMatrix4(kM1).toArray(f.c, i * 4);
   }
@@ -537,7 +538,8 @@ function kanatKare(dt) {
   if (!KAN.size || S.str || K3 || kes) return; kanHiz += ((kanP.x < 1e8 ? Math.min(9, S.pos.distanceTo(kanP) / Math.max(dt, 0.001)) : 0) - kanHiz) * Math.min(1, dt * 6); kanP.copy(S.pos); let oy = false;
   for (const k of KAN.values()) {
     if (k.mod === 'oto') { const r = (k.hedef ? 1.9 : 1.1) + Math.min(0.8, kanHiz * 0.12); k.hedef = Math.abs(k.p.y - S.pos.y + 0.5) < 1.6 && (k.p.x - S.pos.x) ** 2 + (k.p.z - S.pos.z) ** 2 < r * r ? 1 : 0; }
-    const q = k.hedef - k.a; if (!q) continue; k.a = Math.abs(q) < 0.003 ? k.hedef : k.a + Math.sign(q) * Math.min(Math.abs(q), Math.max(0.35, Math.abs(q) * 5) * dt); kanatKoy(k); oy = true;
+    let q = k.hedef - k.a; if (k.per) { const c = (k.hedef > 0.01 || k.a > 0.02) - k.c; if (c) { k.c = Math.abs(c) < 0.003 ? k.c + c : k.c + Math.sign(c) * Math.min(Math.abs(c), Math.max(0.6, Math.abs(c) * 5) * dt); if (!q || (q > 0 && k.c < 0.97)) { q = 0; kanatKoy(k); oy = true; } } }   // önce perde toplanır, sonra pencere açılır; kapanırken tersi
+    if (!q) continue; k.a = Math.abs(q) < 0.003 ? k.hedef : k.a + Math.sign(q) * Math.min(Math.abs(q), Math.max(0.35, Math.abs(q) * 5) * dt); kanatKoy(k); oy = true;
   }
   if (kanS && kanS.p.distanceTo(S.pos) > 9) kanatKart(null); if (!oy && kanOy) { renderer.shadowMap.needsUpdate = true; bakeShadow(); camera.updateMatrixWorld(); } kanOy = oy;
 }

@@ -11,7 +11,7 @@ import { N8AOPass } from 'n8ao';
 
 const $ = (id) => document.getElementById(id);
 const CFG = JSON.parse($('cfg').textContent);
-const SURUM = '90c92b9ddb';   // paylaşım betiği doldurur: önbellekteki eski dosya yeni sürümle karışmasın
+const SURUM = 'b768c1f5e2';   // paylaşım betiği doldurur: önbellekteki eski dosya yeni sürümle karışmasın
 const KES = (() => { try { return JSON.parse(sessionStorage.getItem('kesinti')) || { n: 0 }; } catch { return { n: 0 }; } })();   // ekran kartı çizimi kestiyse: kaç kez, nerede
 const LITE = matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4 || KES.n > 0;
 const EYE = 1.62, RADIUS = 0.26, WALK = 2.6, RUN = 6, GRAVITY = -22, FOV = 66;

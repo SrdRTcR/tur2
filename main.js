@@ -11,7 +11,7 @@ import { N8AOPass } from 'n8ao';
 
 const $ = (id) => document.getElementById(id);
 const CFG = JSON.parse($('cfg').textContent);
-const SURUM = 'be51ed0879';   // paylaşım betiği doldurur: önbellekteki eski dosya yeni sürümle karışmasın
+const SURUM = '90c92b9ddb';   // paylaşım betiği doldurur: önbellekteki eski dosya yeni sürümle karışmasın
 const KES = (() => { try { return JSON.parse(sessionStorage.getItem('kesinti')) || { n: 0 }; } catch { return { n: 0 }; } })();   // ekran kartı çizimi kestiyse: kaç kez, nerede
 const LITE = matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4 || KES.n > 0;
 const EYE = 1.62, RADIUS = 0.26, WALK = 2.6, RUN = 6, GRAVITY = -22, FOV = 66;
@@ -536,7 +536,7 @@ function kanatKoy(k) {
 function kanatKare(dt) {
   if (!KAN.size || S.str || K3 || kes) return; kanHiz += ((kanP.x < 1e8 ? Math.min(9, S.pos.distanceTo(kanP) / Math.max(dt, 0.001)) : 0) - kanHiz) * Math.min(1, dt * 6); kanP.copy(S.pos); let oy = false;
   for (const k of KAN.values()) {
-    if (k.mod === 'oto') { const r = (k.hedef ? 2.9 : 2) + kanHiz * 0.3; k.hedef = Math.abs(k.p.y - S.pos.y + 0.5) < 1.6 && (k.p.x - S.pos.x) ** 2 + (k.p.z - S.pos.z) ** 2 < r * r ? 1 : 0; }
+    if (k.mod === 'oto') { const r = (k.hedef ? 1.9 : 1.1) + Math.min(0.8, kanHiz * 0.12); k.hedef = Math.abs(k.p.y - S.pos.y + 0.5) < 1.6 && (k.p.x - S.pos.x) ** 2 + (k.p.z - S.pos.z) ** 2 < r * r ? 1 : 0; }
     const q = k.hedef - k.a; if (!q) continue; k.a = Math.abs(q) < 0.003 ? k.hedef : k.a + Math.sign(q) * Math.min(Math.abs(q), Math.max(0.35, Math.abs(q) * 5) * dt); kanatKoy(k); oy = true;
   }
   if (kanS && kanS.p.distanceTo(S.pos) > 9) kanatKart(null); if (!oy && kanOy) { renderer.shadowMap.needsUpdate = true; bakeShadow(); camera.updateMatrixWorld(); } kanOy = oy;
